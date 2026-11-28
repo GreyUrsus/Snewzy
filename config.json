@@ -94,6 +94,7 @@
     },
     "settings": {
         "scan_interval_hours": 6,
-        "max_articles_per_scan": 50
+        "max_articles_per_scan": 50,
+        "website_dir": "/mnt/artifacts/grey_ursus_consulting/website"
     }
 }
