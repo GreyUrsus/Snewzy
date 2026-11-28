@@ -158,6 +158,16 @@ def trim_to_sentence(text: str, max_chars: int = 400) -> str:
     return cut.rsplit(" ", 1)[0] + "…"
 
 
+# The prompt has hints like "[2-4 sentences]" that small models sometimes copy
+# into their answer. A short bracketed tag at the very start is never news.
+_PLACEHOLDER = re.compile(r"^\s*\[[^\]\n]{1,40}\]\s*")
+
+
+def _strip_placeholder(text: str) -> str:
+    """Drop a leading prompt hint like "[2-4 sentences]" from text."""
+    return _PLACEHOLDER.sub("", text, count=1).strip()
+
+
 def parse_response(response: str) -> Tuple[Optional[str], Optional[str]]:
     """Parse response into summary and bullets.
 
@@ -191,7 +201,8 @@ def parse_response(response: str) -> Tuple[Optional[str], Optional[str]]:
         elif in_summary and line:
             summary_lines.append(line)
     
-    summary = " ".join(summary_lines)
+    summary = _strip_placeholder(" ".join(summary_lines))
+    bullets = [b for b in (_strip_placeholder(b) for b in bullets) if b]
     if not summary:
         # Model ignored the format. Its raw text is often its own reasoning
         # ("Hmm, the user wants me to..."), so never publish it as a summary.

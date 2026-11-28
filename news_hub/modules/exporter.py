@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .database import get_articles_by_priority
+from .config_loader import DEFAULT_EXCLUDE_TITLES
 from .summarizer import looks_like_model_notes
 
 # Fixed output location: the Grey Ursus Consulting website's data folder,
@@ -122,7 +123,7 @@ def export_for_website(config: Optional[Any] = None) -> Dict[str, int]:
     # case some were saved before that filter existed. Ask the database for
     # a few extra rows so the panels still fill up after filtering.
     keywords = getattr(config, "keywords", None)
-    excluded = [w.lower() for w in getattr(keywords, "exclude_titles", ["coupon", "promo code", "discount code"])]
+    excluded = [w.lower() for w in getattr(keywords, "exclude_titles", DEFAULT_EXCLUDE_TITLES)]
 
     def _keep(rows, limit):
         kept = [r for r in rows if not any(w in (r[_IDX_TITLE] or "").lower() for w in excluded)]
