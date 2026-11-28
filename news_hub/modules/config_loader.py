@@ -12,15 +12,25 @@ class SiteConfig(BaseModel):
     rss_url: str
     priority_boost: bool = False
 
+# Title phrases that mark shopping posts (coupons, sales), not news.
+# Matched case-insensitively as plain substrings, so keep them specific:
+# "sale" alone would also hit "wholesale" or "Salesforce".
+DEFAULT_EXCLUDE_TITLES = (
+    "coupon", "promo code", "discount code",
+    "black friday", "cyber monday", "cyber week", "prime day",
+    "percent off", "% off", "sale:",
+)
+
+
 class KeywordsConfig(BaseModel):
     """Keyword lists organized by priority."""
     priority_1: list[str] = Field(default_factory=list)
     priority_2: list[str] = Field(default_factory=list)
     priority_3: list[str] = Field(default_factory=list)
     # Articles whose title contains any of these words are never saved or
-    # shown on the website (shopping coupon posts from some feeds, mainly).
+    # shown on the website: shopping coupon and sale posts from some feeds.
     exclude_titles: list[str] = Field(
-        default_factory=lambda: ["coupon", "promo code", "discount code"]
+        default_factory=lambda: list(DEFAULT_EXCLUDE_TITLES)
     )
 
 class APIConfig(BaseModel):
