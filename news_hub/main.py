@@ -8,7 +8,6 @@ from .modules.config_loader import load_config
 from .modules.database import init_database
 from .modules.fetcher import run_fetcher
 from .modules.summarizer import run_summarizer
-from .modules.display import run_display
 from .modules.exporter import export_for_website
 
 
@@ -190,6 +189,8 @@ def main():
         # GUI mode (default)
         print("Starting Snewzy GUI...")
         print("Use --update flag to fetch/summarize from command line")
+        # Imported here so the headless server (--update only) doesn't need Flet.
+        from .modules.display import run_display
         run_display()
 
 

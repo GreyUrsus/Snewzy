@@ -46,6 +46,24 @@ class ParseResponse(unittest.TestCase):
         self.assertEqual(parse_response(""), (None, None))
 
 
+class ArticleRemarks(unittest.TestCase):
+    def test_remark_from_preview_is_removed(self):
+        s, _ = parse_response("SUMMARY: TUXEDO has opened pre-orders for a Linux laptop. It has an 80 Wh battery. "
+                              "The article is an RSS excerpt from 9to5Linux and provides only this brief overview.\nBULLET POINTS:\n- x")
+        self.assertEqual(s, "TUXEDO has opened pre-orders for a Linux laptop. It has an 80 Wh battery.")
+
+    def test_news_about_articles_is_kept(self):
+        # Real news that mentions an article or a post must survive
+        for txt in ["The newspaper retracted the article after a court ruling.",
+                    "The post office will close 40 branches in March.",
+                    "Regulators said this piece of legislation does not apply to banks."]:
+            s, _ = parse_response("SUMMARY: " + txt + "\nBULLET POINTS:\n- x")
+            self.assertEqual(s, txt)
+
+    def test_summary_that_is_only_a_remark_is_rejected(self):
+        self.assertEqual(parse_response("SUMMARY: This article does not provide any details.\nBULLET POINTS:\n- x"), (None, None))
+
+
 class StripThinking(unittest.TestCase):
     def test_paired_tags(self):
         self.assertEqual(strip_thinking("<think>notes</think>SUMMARY: ok."), "SUMMARY: ok.")
@@ -65,17 +83,20 @@ class RetryThenSkip(unittest.TestCase):
         from news_hub.modules import summarizer as S
         calls = {"saved": None, "status": None, "asked": 0}
         it = iter(replies)
-        orig = (S.call_ollama, S.update_article_summary, S.mark_article_status)
+        orig = (S.call_claude, S.update_article_summary, S.mark_article_status)
         def fake_call(*a, **k):
             calls["asked"] += 1
-            return next(it)
-        S.call_ollama = fake_call
+            r = next(it)
+            if isinstance(r, Exception):
+                raise r  # simulate the API being unavailable
+            return r
+        S.call_claude = fake_call
         S.update_article_summary = lambda i, s, b: calls.__setitem__("saved", s)
         S.mark_article_status = lambda i, st: calls.__setitem__("status", st)
         try:
             ok = S.summarize_article((7, "Title", "src", "url", "date", "content", None, None, 1), "m")
         finally:
-            S.call_ollama, S.update_article_summary, S.mark_article_status = orig
+            S.call_claude, S.update_article_summary, S.mark_article_status = orig
         return ok, calls
 
     def test_second_try_succeeds(self):
@@ -86,6 +107,13 @@ class RetryThenSkip(unittest.TestCase):
         ok, c = self.run_with([LEAKED, LEAKED])
         self.assertFalse(ok); self.assertIsNone(c["saved"]); self.assertEqual(c["status"], "unsummarized")
 
-    def test_ollama_down_leaves_it_pending(self):
-        ok, c = self.run_with([None])
-        self.assertFalse(ok); self.assertIsNone(c["status"]); self.assertEqual(c["asked"], 1)
+    def test_api_down_leaves_it_pending(self):
+        # ClaudeUnavailable goes up to run_summarizer; the article is neither saved nor marked
+        from news_hub.modules.summarizer import ClaudeUnavailable
+        with self.assertRaises(ClaudeUnavailable):
+            self.run_with([ClaudeUnavailable("network")])
+
+    def test_declined_twice_marks_it_unsummarized(self):
+        # call_claude returns None for a refusal; two of them = give up on this article
+        ok, c = self.run_with([None, None])
+        self.assertFalse(ok); self.assertIsNone(c["saved"]); self.assertEqual(c["status"], "unsummarized")

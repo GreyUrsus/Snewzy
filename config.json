@@ -88,8 +88,8 @@
         ]
     },
     "api": {
-        "provider": "ollama",
-        "model": "qwen3:4b",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
         "local_model": "qwen3:4b"
     },
     "settings": {
