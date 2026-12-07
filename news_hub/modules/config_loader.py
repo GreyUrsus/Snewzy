@@ -34,14 +34,13 @@ class KeywordsConfig(BaseModel):
     )
 
 class APIConfig(BaseModel):
-    """AI service configuration."""
-    provider: str
-    model: str
-    local_model: str
-    # Where Ollama listens. The OLLAMA_HOST environment variable wins over
-    # this, so the address can live outside the (public) repo if you prefer.
-    # The default keeps the address Snewzy has always used.
-    endpoint: str = "http://192.168.1.183:11434"
+    """AI service configuration. Summaries come from the Claude API."""
+    provider: str = "anthropic"
+    # Claude model that writes the summaries
+    model: str = "claude-haiku-5-5"
+    # Left over from the Ollama days. Ignored, kept so old config files still load.
+    local_model: str = ""
+    endpoint: str = ""
 
 class SettingsConfig(BaseModel):
     """Application behavior settings."""

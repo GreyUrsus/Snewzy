@@ -1,0 +1,5 @@
+# Packages for the headless server (python -m news_hub.main --update).
+# The desktop GUI needs the full requirements.txt instead.
+anthropic==2.17.0
+feedparser==6.0.12
+pydantic==2.13.4
