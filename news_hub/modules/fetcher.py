@@ -1,5 +1,6 @@
 """Fetcher module - downloads and processes RSS feeds."""
 
+import re
 import feedparser
 from typing import List, Tuple, Dict
 from datetime import datetime
@@ -44,6 +45,22 @@ def is_excluded(title: str, keywords) -> bool:
     lowered = title.lower()
     return any(word.lower() in lowered for word in getattr(keywords, "exclude_titles", []))
 
+def is_on_topic(title: str, content: str, keywords) -> bool:
+    """True when the article matches the site focus (keywords.focus_topics).
+
+    Words must match whole ("ai" matches "AI startup" but not "said"), case
+    ignored. An empty focus list means every article is on topic.
+    """
+    topics = getattr(keywords, "focus_topics", []) or []
+    if not topics:
+        return True
+    text = f"{title} {content}".lower()
+    for term in topics:
+        # \b on both sides = whole word or phrase; re.escape keeps "s&p" literal
+        if re.search(r"\b" + re.escape(term.lower()) + r"\b", text):
+            return True
+    return False
+
 def process_site(site: SiteConfig, keywords, max_articles: int) -> Tuple[int, int]:
     """Process a single news site.
 
@@ -73,6 +90,11 @@ def process_site(site: SiteConfig, keywords, max_articles: int) -> Tuple[int, in
             continue
         if is_excluded(title, keywords):
             # Shopping/coupon posts: don't save, summarize or show them
+            skipped += 1
+            continue
+        if not site.on_topic and not is_on_topic(title, content, keywords):
+            # Off the site's focus (AI, finance, tech culture): don't save,
+            # summarize or show it, which also saves summary costs.
             skipped += 1
             continue
         if article_exists(url):

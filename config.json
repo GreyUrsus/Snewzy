@@ -1,54 +1,82 @@
 {
     "whitelist_sites": [
         {
-            "name": "TheRegister-AI",
+            "name": "The Register",
             "rss_url": "https://www.theregister.com/software/ai_ml/headlines.atom",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
             "name": "TechCrunch",
             "rss_url": "https://techcrunch.com/feed/",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
-            "name": "404media",
+            "name": "404 Media",
             "rss_url": "https://www.404media.co/feed/",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
-            "name": "9to5linux",
+            "name": "9to5Linux",
             "rss_url": "https://www.9to5linux.com/feed/",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
             "name": "ZDNet",
             "rss_url": "https://www.zdnet.com/news/rss.xml",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
-            "name": "wired",
+            "name": "Wired",
             "rss_url": "https://www.wired.com/feed/",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
-            "name": "arxiv-cs.AI",
+            "name": "arXiv cs.AI",
             "rss_url": "https://rss.arxiv.org/rss/cs.AI",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": true
         },
         {
-            "name": "deepmind-blog",
+            "name": "Google DeepMind",
             "rss_url": "https://deepmind.com/blog/rss.xml",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": true
         },
         {
-            "name": "Engadget-fallback",
+            "name": "Engadget",
             "rss_url": "https://www.engadget.com/rss.xml",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": false
         },
         {
-            "name": "hugging-face-blog",
+            "name": "Hugging Face",
             "rss_url": "https://huggingface.co/blog/feed.xml",
-            "priority_boost": false
+            "priority_boost": false,
+            "on_topic": true
+        },
+        {
+            "name": "CNBC Finance",
+            "rss_url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+            "priority_boost": false,
+            "on_topic": false
+        },
+        {
+            "name": "CNBC Tech",
+            "rss_url": "https://www.cnbc.com/id/19854910/device/rss/rss.html",
+            "priority_boost": false,
+            "on_topic": false
+        },
+        {
+            "name": "MarketWatch",
+            "rss_url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+            "priority_boost": false,
+            "on_topic": false
         }
     ],
     "keywords": {
@@ -85,6 +113,104 @@
             "performance test",
             "announced",
             "update"
+        ],
+        "focus_topics": [
+            "ai",
+            "a.i.",
+            "artificial intelligence",
+            "machine learning",
+            "llm",
+            "llms",
+            "language model",
+            "chatbot",
+            "chatgpt",
+            "openai",
+            "anthropic",
+            "claude",
+            "gemini",
+            "copilot",
+            "deepmind",
+            "nvidia",
+            "gpu",
+            "gpus",
+            "data center",
+            "data centers",
+            "robot",
+            "robots",
+            "robotics",
+            "automation",
+            "ai agent",
+            "ai agents",
+            "stock",
+            "stocks",
+            "shares",
+            "market",
+            "markets",
+            "wall street",
+            "s&p",
+            "nasdaq",
+            "dow",
+            "earnings",
+            "revenue",
+            "ipo",
+            "valuation",
+            "investor",
+            "investors",
+            "funding",
+            "acquisition",
+            "federal reserve",
+            "the fed",
+            "interest rate",
+            "interest rates",
+            "inflation",
+            "recession",
+            "economy",
+            "tariff",
+            "tariffs",
+            "sanctions",
+            "export controls",
+            "trade war",
+            "war",
+            "defense",
+            "oil",
+            "bitcoin",
+            "crypto",
+            "treasury",
+            "bond",
+            "bonds",
+            "layoffs",
+            "supply chain",
+            "smart glasses",
+            "ai glasses",
+            "wearable",
+            "wearables",
+            "headset",
+            "virtual reality",
+            "augmented reality",
+            "vr",
+            "ar",
+            "creator",
+            "creators",
+            "influencer",
+            "social media",
+            "tiktok",
+            "youtube",
+            "streaming",
+            "deepfake",
+            "deepfakes",
+            "privacy",
+            "surveillance",
+            "gen z",
+            "adoption",
+            "data breach",
+            "hacked",
+            "hackers",
+            "vulnerability",
+            "zero-day",
+            "ransomware",
+            "exploited",
+            "unicorn",
+            "venture capital"
         ]
     },
     "api": {

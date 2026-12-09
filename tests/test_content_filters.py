@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 
 from news_hub.modules.config_loader import KeywordsConfig
-from news_hub.modules.fetcher import is_excluded
+from news_hub.modules.fetcher import is_excluded, is_on_topic
 from news_hub.modules.summarizer import parse_response
 
 
@@ -52,6 +52,32 @@ class ShoppingPosts(unittest.TestCase):
 
     def test_config_can_still_override_the_list(self):
         self.assertFalse(is_excluded("Black Friday Sale: 50% off", SimpleNamespace(exclude_titles=["coupon"])))
+
+
+class FocusTopics(unittest.TestCase):
+    """Site focus (2026-12-08): AI, finance incl. war/politics effects, tech culture."""
+    kw = KeywordsConfig(focus_topics=["ai", "stocks", "tariffs", "war", "smart glasses", "s&p"])
+
+    def test_on_topic_titles_are_kept(self):
+        for t in ["AI startup raises $50 million", "Stocks fall as tariffs bite",
+                  "Meta's new smart glasses sell out", "S&P 500 hits a record",
+                  "How the war is moving oil and chip prices"]:
+            self.assertTrue(is_on_topic(t, "", self.kw), t)
+
+    def test_match_in_feed_text_counts(self):
+        self.assertTrue(is_on_topic("Big week for Apple", "Analysts say AI features drove sales.", self.kw))
+
+    def test_off_topic_titles_are_dropped(self):
+        for t in ["The Ghost of Tsushima anime's first trailer delivers brutality",
+                  "Best hiking boots for winter", "New Star Wars show gets a date"]:
+            self.assertFalse(is_on_topic(t, "", self.kw), t)
+
+    def test_whole_words_only(self):
+        # "ai" must not match inside "said" or "mountain"; "war" not inside "software"
+        self.assertFalse(is_on_topic("He said the mountain software update was fine", "", self.kw))
+
+    def test_empty_focus_keeps_everything(self):
+        self.assertTrue(is_on_topic("Best hiking boots for winter", "", KeywordsConfig()))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,9 @@ class SiteConfig(BaseModel):
     name: str
     rss_url: str
     priority_boost: bool = False
+    # True for feeds that are always on the site's focus (e.g. an AI-only
+    # research feed), so their items skip the focus_topics check below.
+    on_topic: bool = False
 
 # Title phrases that mark shopping posts (coupons, sales), not news.
 # Matched case-insensitively as plain substrings, so keep them specific:
@@ -32,6 +35,10 @@ class KeywordsConfig(BaseModel):
     exclude_titles: list[str] = Field(
         default_factory=lambda: list(DEFAULT_EXCLUDE_TITLES)
     )
+    # Site focus (added 2026-12-08): when this list has words, an article is
+    # only saved if its title or feed text has at least one of them as a whole
+    # word or phrase (case ignored). Empty list = no focus filter.
+    focus_topics: list[str] = Field(default_factory=list)
 
 class APIConfig(BaseModel):
     """AI service configuration. Summaries come from the Claude API."""
